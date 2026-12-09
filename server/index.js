@@ -24,12 +24,11 @@ mongoose.connect("mongodb+srv://G373:DeleteDyslexia@cluster0.rtm72oj.mongodb.net
   useUnifiedTopology: true,
 }).then(() => {
   console.log("Connected to MongoDB");
-}).catch((err) => {
-  console.error("MongoDB connection error:", err);
+}).catch(() => {
+  console.error("MongoDB connection error");
 });
 app.post('/landmark_emotion', (req, res) => {
-  const data = req.body;
-  console.log("🎭 Received emotion data:", data);
+  console.log("🎭 Emotion data received");
   
   // You can process, log, store, or emit this data here
   res.status(200).json({ status: 'received' });
@@ -47,4 +46,4 @@ app.get("/game", (req, res) => {
 
 
 // Start Server
-app.listen(port, () => console.log(`Server running on http://localhost:${port}`));
+app.listen(port, () => console.log("Server started"));

@@ -36,8 +36,8 @@
           } else {
             setGames(selected);
           }
-        } catch (error) {
-          console.error("Failed to fetch games", error);
+        } catch {
+          console.error("Failed to fetch games");
           setMessage("Something went wrong while loading games.");
         } finally {
           setLoading(false);
