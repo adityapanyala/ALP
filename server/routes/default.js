@@ -16,7 +16,7 @@ const JWT_SECRET = process.env.JWT_SECRET;
    ✅ Helper Functions for Level Adjustment
 -------------------------------------------- */
 const adjustLevel = (emotionList, score, currentLevel) => {
-  console.log("adjustLevel called with:", { emotionList, score, currentLevel });
+  console.log("Adjusting game level");
 
   const emotionValues = {
     happy: 2,
@@ -30,46 +30,39 @@ const adjustLevel = (emotionList, score, currentLevel) => {
   };
 
   if (!emotionList || emotionList.length === 0) {
-    console.warn("Emotion list is empty. Keeping current level:", currentLevel);
+    console.warn("Emotion list is empty; keeping current level");
     return currentLevel;
   }
 
   let totalEmotionScore = 0;
   for (let emotion of emotionList) {
     totalEmotionScore += emotionValues[emotion] ?? 0;
-    console.log(
-      `Processing emotion: ${emotion}, value: ${
-        emotionValues[emotion] ?? 0
-      }, running total: ${totalEmotionScore}`
-    );
+    console.log("Processed emotion input");
   }
   const avgEmotionScore = totalEmotionScore / emotionList.length;
-  console.log(`Average emotion score: ${avgEmotionScore}`);
 
   const normalizedScore = score / 100;
-  console.log(`Normalized score: ${normalizedScore}`);
 
   const finalScore = (0.4 * (avgEmotionScore + 3)) / 6 + 0.6 * normalizedScore;
-  console.log(`Final score: ${finalScore}`);
 
   const levels = [0, 1, 2, 3, 4]; // Adjust based on WordWizard.json
   let newLevel = currentLevel;
   if (finalScore > 0.6) {
     newLevel = Math.min(currentLevel + 1, levels.length - 1);
-    console.log(`Final score > 0.6, increasing level to: ${newLevel}`);
+    console.log("Increasing game level");
   } else if (finalScore < 0.3) {
     newLevel = Math.max(currentLevel - 1, 0);
-    console.log(`Final score < 0.3, decreasing level to: ${newLevel}`);
+    console.log("Decreasing game level");
   } else {
-    console.log(`Final score between 0.3 and 0.6, keeping level: ${newLevel}`);
+    console.log("Keeping current game level");
   }
 
-  console.log("Adjusted level:", newLevel);
+  console.log("Game level adjusted");
   return newLevel;
 };
 
 const calculateDominantEmotions = (emotions) => {
-  console.log("calculateDominantEmotions called with:", emotions);
+  console.log("Calculating dominant emotions");
 
   if (!emotions || emotions.length === 0) {
     console.warn("Emotions array is empty. Returning neutral emotions.");
@@ -80,12 +73,10 @@ const calculateDominantEmotions = (emotions) => {
     acc[emotion] = (acc[emotion] || 0) + 1;
     return acc;
   }, {});
-  console.log("Emotion counts:", emotionCounts);
 
   const emotionEntries = Object.entries(emotionCounts);
   const maxCount = Math.max(...emotionEntries.map(([, count]) => count));
   const minCount = Math.min(...emotionEntries.map(([, count]) => count));
-  console.log(`Max count: ${maxCount}, Min count: ${minCount}`);
 
   const maxEmotions = emotionEntries
     .filter(([, count]) => count === maxCount)
@@ -100,7 +91,7 @@ const calculateDominantEmotions = (emotions) => {
     maxEmotion: maxEmotions[0] || "neutral",
     minEmotion: minEmotions[0] || "neutral",
   };
-  console.log("Dominant emotions:", result);
+  console.log("Dominant emotions calculated");
   return result;
 };
 
@@ -139,8 +130,8 @@ router.post("/login", async (req, res) => {
     }
 
     return res.status(400).json({ error: "Invalid credentials" });
-  } catch (error) {
-    console.error("Login Error:", error);
+  } catch {
+    console.error("Login failed");
     res.status(500).json({ error: "Server error during login" });
   }
 });
@@ -234,8 +225,8 @@ router.post("/child-register", async (req, res) => {
     res
       .status(201)
       .json({ success: true, message: "Child registered successfully", uid });
-  } catch (err) {
-    console.error("Child registration failed:", err.message);
+  } catch {
+    console.error("Child registration failed");
     res
       .status(500)
       .json({ success: false, message: "Server error during registration" });
@@ -248,12 +239,7 @@ router.post("/child-register", async (req, res) => {
 router.post("/update-child-level", async (req, res) => {
   try {
     const { childId, gameName, score, emotions } = req.body;
-    console.log("Received /update-child-level request:", {
-      childId,
-      gameName,
-      score,
-      emotions,
-    });
+    console.log("Received /update-child-level request");
 
     if (
       !childId ||
@@ -265,37 +251,31 @@ router.post("/update-child-level", async (req, res) => {
       return res.status(400).json({ error: "Missing required fields" });
     }
 
-    console.log("Fetching child from database with ID:", childId);
+    console.log("Fetching child for level update");
     const child = await Child.findById(childId);
     if (!child) {
-      console.error("Child not found for ID:", childId);
+      console.error("Child not found for level update");
       return res.status(404).json({ error: "Child not found" });
     }
 
-    console.log("Child found:", { name: child.name, uid: child.uid });
+    console.log("Child found for level update");
     const game = child.selectedGames.find((g) => g.name === gameName);
     if (!game) {
-      console.error(`Game ${gameName} not assigned to child`);
+      console.error("Game not assigned to child");
       return res
         .status(404)
         .json({ error: `Game ${gameName} not assigned to child` });
     }
 
-    console.log("Found game:", { gameName, currentLevel: game.currentLevel });
+    console.log("Found assigned game");
     const currentLevel = game.currentLevel;
     const newLevel = adjustLevel(emotions, score, currentLevel);
     const { maxEmotion, minEmotion } = calculateDominantEmotions(emotions);
 
-    console.log("Updating game currentLevel to:", newLevel);
+    console.log("Updating game level");
     game.currentLevel = newLevel;
 
-    console.log("Adding session data:", {
-      gameName,
-      level: newLevel,
-      maxEmotion,
-      minEmotion,
-      score,
-    });
+    console.log("Adding game session data");
     child.session.push({
       gameName,
       level: newLevel,
@@ -310,9 +290,9 @@ router.post("/update-child-level", async (req, res) => {
     console.log("Child document saved successfully");
 
     res.status(200).json({ newLevel });
-    console.log("Response sent with newLevel:", newLevel);
-  } catch (error) {
-    console.error("Error in /update-child-level:", error);
+    console.log("Game level update response sent");
+  } catch {
+    console.error("Error in /update-child-level");
     res.status(500).json({ error: "Internal server error" });
   }
 });
@@ -359,8 +339,8 @@ router.post("/save-session-stats", async (req, res) => {
 
     // await child.save();
     res.status(200).json({ message: "Session stats saved successfully" });
-  } catch (err) {
-    console.error("Error saving session stats:", err);
+  } catch {
+    console.error("Error saving session stats");
     res.status(500).json({ error: "Internal server error" });
   }
 });
@@ -385,8 +365,8 @@ router.get("/getlevel/:childId/:gameName", async (req, res) => {
     }
 
     res.json({ success: true, currentLevel: gameData.currentLevel });
-  } catch (error) {
-    console.error("[ERROR] getlevel route failed:", error);
+  } catch {
+    console.error("[ERROR] getlevel route failed");
     res.status(500).json({ success: false, message: "Server error" });
   }
 });
@@ -430,8 +410,8 @@ router.get("/getchildreport/:uid", async (req, res) => {
     }
 
     res.json({ success: true, games: child.selectedGames });
-  } catch (error) {
-    console.error("Error fetching child report:", error);
+  } catch {
+    console.error("Error fetching child report");
     res.status(500).json({ success: false, message: "Server error" });
   }
 });
@@ -501,8 +481,8 @@ router.get("/profile/:id", async (req, res) => {
     }
 
     res.status(200).json(responseData);
-  } catch (error) {
-    console.error("Error fetching profile:", error);
+  } catch {
+    console.error("Error fetching profile");
     res.status(500).json({ message: "Server error" });
   }
 });
