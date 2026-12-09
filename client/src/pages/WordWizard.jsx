@@ -40,10 +40,10 @@ const WordWizard = () => {
       try {
         const res = await fetch("/WordWizard.json");
         const data = await res.json();
-        console.log("Loaded levels:", data);
+        console.log("Loaded Word Wizard levels");
         setLevels(data);
-      } catch (error) {
-        console.error("Failed to load levels:", error);
+      } catch {
+        console.error("Failed to load Word Wizard levels");
         setFeedback({ text: "Failed to load levels", color: "red" });
         setLoading(false);
       }
@@ -62,16 +62,11 @@ const WordWizard = () => {
           0,
           Math.min(levelFromStorage - 1, levels.length - 1)
         );
-        console.log(
-          "Setting currentLevel from localStorage:",
-          validLevel,
-          "Levels length:",
-          levels.length
-        );
+        console.log("Set current Word Wizard level from saved game data");
         setCurrentLevel(validLevel);
         setLoading(false);
-      } catch (error) {
-        console.error("Error parsing localStorage:", error);
+      } catch {
+        console.error("Failed to read saved Word Wizard level");
         setFeedback({ text: "Error loading level data", color: "red" });
         setCurrentLevel(0);
         setLoading(false);
@@ -84,7 +79,7 @@ const WordWizard = () => {
 
   useEffect(() => {
     if (currentLevel !== null && !gameWon && !gameEnded && levels.length > 0) {
-      console.log("Initializing game for level:", currentLevel);
+      console.log("Initializing Word Wizard game");
       selectWordsForLevel();
     } else if (levels.length === 0 && !loading) {
       console.error("No levels loaded");
@@ -95,14 +90,7 @@ const WordWizard = () => {
 
   useEffect(() => {
     if (gameWon || gameEnded) {
-      console.log(
-        "Game ended. Emotions:",
-        emotions,
-        "Score:",
-        score,
-        "Current Level:",
-        currentLevel
-      );
+      console.log("Word Wizard session ended");
     
       updateBackendLevel(currentLevel);
    
@@ -115,18 +103,13 @@ const WordWizard = () => {
   }, [gameWon, gameEnded]);
 
   const selectWordsForLevel = () => {
-    console.log("Selecting words for level:", currentLevel);
+    console.log("Selecting words for current level");
     if (
       currentLevel === null ||
       currentLevel < 0 ||
       currentLevel >= levels.length
     ) {
-      console.error(
-        "Invalid currentLevel:",
-        currentLevel,
-        "Levels length:",
-        levels.length
-      );
+      console.error("Invalid current Word Wizard level");
       setFeedback({ text: "Invalid level! Please try again.", color: "red" });
       setGameEnded(true);
       return;
@@ -134,7 +117,7 @@ const WordWizard = () => {
 
     const words = levels[currentLevel]?.words || [];
     if (words.length === 0) {
-      console.error("No words available for level:", currentLevel);
+      console.error("No words available for current Word Wizard level");
       setFeedback({ text: "No words available for this level!", color: "red" });
       setGameEnded(true);
       return;
@@ -146,7 +129,7 @@ const WordWizard = () => {
       0,
       Math.min(5, shuffledWords.length)
     );
-    console.log("Selected words:", selectedWords);
+    console.log("Selected words for Word Wizard round");
     setCurrentWords(selectedWords);
     setCurrentWordIndex(0);
     setQuestionCount(0);
@@ -157,21 +140,16 @@ const WordWizard = () => {
       setUserLetters([]);
       
       setWordChecked(false);
-      console.log("First word set:", selectedWords[0]);
+      console.log("Set first word for Word Wizard round");
     } else {
-      console.error("No words selected for level:", currentLevel);
+      console.error("No words selected for current Word Wizard level");
       setFeedback({ text: "Error selecting words!", color: "red" });
       setGameEnded(true);
     }
   };
 
   const newWord = () => {
-    console.log(
-      "Moving to next word. Current index:",
-      currentWordIndex,
-      "Total words:",
-      currentWords.length
-    );
+    console.log("Moving to next Word Wizard word");
     if (currentWordIndex + 1 < currentWords.length) {
       const nextWord = currentWords[currentWordIndex + 1];
       setCurrentWord(nextWord);
@@ -181,7 +159,7 @@ const WordWizard = () => {
       
       setWordChecked(false);
       setCurrentWordIndex((prev) => prev + 1);
-      console.log("Next word set:", nextWord);
+      console.log("Set next Word Wizard word");
     } else {
       console.log("No more words, ending game");
       setGameEnded(true);
@@ -209,7 +187,7 @@ const WordWizard = () => {
 
     const userWord = userLetters.join("");
     setQuestionCount((prev) => prev + 1);
-    console.log("Checking word:", userWord, "against:", currentWord);
+    console.log("Checking Word Wizard answer");
 
     if (userWord === currentWord) {
      
@@ -291,9 +269,7 @@ const WordWizard = () => {
 
       if (levelResponse.ok) {
         const data = await levelResponse.json();
-        console.log(
-          `[INFO] Successfully updated level from ${currentLevel} to ${data.newLevel} for game ${gameName}`
-        );
+        console.log("[INFO] Word Wizard level updated successfully");
         const gameData =
           JSON.parse(localStorage.getItem("game_Word_Wizard")) || {};
 
@@ -305,12 +281,12 @@ const WordWizard = () => {
           })
         );
       } else {
-        console.error("[ERROR] Failed to update level:", levelResponse.status);
+        console.error("[ERROR] Failed to update Word Wizard level");
       }
 
       navigate("/games");
-    } catch (error) {
-      console.error("Error quitting game:", error);
+    } catch {
+      console.error("Failed to save Word Wizard session");
       navigate("/games");
     }
      
@@ -320,12 +296,7 @@ const WordWizard = () => {
   
 
   const quitGame = async () => {
-    console.log(
-      "Quitting game. Emotions:",
-      emotions,
-      "Current Level:",
-      currentLevel
-    );
+    console.log("Quitting Word Wizard session");
     setGameEnded(true);
     setGameWon(true);
     const childId = localStorage.getItem("uid");
@@ -353,9 +324,7 @@ const WordWizard = () => {
 
       if (levelResponse.ok) {
         const data = await levelResponse.json();
-        console.log(
-          `[INFO] Successfully updated level from ${currentLevel} to ${data.newLevel} for game ${gameName}`
-        ); 
+        console.log("[INFO] Word Wizard level updated successfully");
         const gameData =
           JSON.parse(localStorage.getItem("game_Word_Wizard")) || {};
          
@@ -367,14 +336,14 @@ const WordWizard = () => {
           })
         );
       } else {
-        console.error("[ERROR] Failed to update level:", levelResponse.status);
+        console.error("[ERROR] Failed to update Word Wizard level");
       }
 
       
    
       navigate("/games");
-    } catch (error) {
-      console.error("Error quitting game:", error);
+    } catch {
+      console.error("Failed to save Word Wizard session");
       navigate("/games");
     }
   };

@@ -61,10 +61,10 @@ router.get("/therapists", async (req, res) => {
   console.log("Fetching all therapists...");
   try {
     const therapists = await Therapist.find(); // Fetch all therapists
-    console.log("Therapists fetched:", therapists); // Log the fetched data
+    console.log("Therapists fetched successfully");
     res.json(therapists);
 } catch (error) {
-    console.error("Error fetching therapists:", error); // Log any errors
+    console.error("Fetching therapists failed");
     res.status(500).json({ message: "Error fetching therapists" });
 }
 
@@ -74,10 +74,10 @@ router.get("/children/:id", async (req, res) => {
   try {
     const therapist=await Therapist.findById(req.params.id);
     const children = await Child.find({therapist:req.params.id}); // Fetch all therapists
-    console.log("Children fetched:", children); // Log the fetched data
+    console.log("Children fetched successfully");
     res.json({children,therapist});
   } catch (error) {
-    console.error("Error fetching therapists:", error); // Log any errors
+    console.error("Fetching children failed");
     res.status(500).json({ message: "Error fetching therapists" });
   }
 });
