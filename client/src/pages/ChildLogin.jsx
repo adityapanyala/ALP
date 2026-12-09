@@ -47,12 +47,11 @@ function ChildLogin() {
     if (child.selectedGames && Array.isArray(child.selectedGames)) {
       child.selectedGames.forEach((game) => {
         const key = `game_${game.name.replace(/\s+/g, "_")}`; // e.g., game_Math_Quest
-        console.log(`Storing game data under key: ${key}`);
+        console.log("Storing game data locally");
         const value = JSON.stringify({
           assignedLevel: game.assignedLevel,
           currentLevel: game.currentLevel
         });
-        console.log(`Storing value: ${value}`);
         localStorage.setItem(key, value);
       });
     }
@@ -61,9 +60,9 @@ function ChildLogin() {
     setTimeout(() => {
       navigate("/dashboard");
     }, 2000);
-  } catch (e) {
+  } catch {
     setErrorMessage("Login failed. Please check your Student ID and try again.");
-    console.error(e);
+    console.error("Child login failed");
   } finally {
     setIsSubmitting(false);
   }

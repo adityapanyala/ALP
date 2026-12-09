@@ -30,8 +30,8 @@ const QuizGame = () => {
       try {
         await faceapi.nets.tinyFaceDetector.loadFromUri("/models");
         await faceapi.nets.faceExpressionNet.loadFromUri("/models");
-      } catch (error) {
-        console.error("Error loading face-api models:", error);
+      } catch {
+        console.error("Error loading face-api models");
       }
     };
 
@@ -41,8 +41,8 @@ const QuizGame = () => {
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
         }
-      } catch (err) {
-        console.error("Webcam error:", err);
+      } catch {
+        console.error("Webcam error");
       }
     };
 
@@ -78,8 +78,8 @@ const QuizGame = () => {
               setEmotions(prev => [...prev, maxExp]);
             }
           }
-        } catch (err) {
-          console.error("Face detection error:", err);
+        } catch {
+          console.error("Face detection error");
         }
       }, 2000);
     }
@@ -96,8 +96,8 @@ const QuizGame = () => {
         const res = await fetch("/MathQuest.json");
         const data = await res.json();
         setLevels(data.math);
-      } catch (error) {
-        console.error("Failed to load levels:", error);
+      } catch {
+        console.error("Failed to load levels");
         setFeedback({ text: "Failed to load levels", color: "red" });
         setLoading(false);
       }
@@ -119,8 +119,8 @@ const QuizGame = () => {
         );
         setCurrentLevel(validLevel);
         setLoading(false);
-      } catch (error) {
-        console.error("Error parsing localStorage:", error);
+      } catch {
+        console.error("Error parsing localStorage");
         setCurrentLevel(0);
         setLoading(false);
       }
@@ -269,8 +269,8 @@ const QuizGame = () => {
           })
         );
       }
-    } catch (error) {
-      console.error("Error updating level:", error);
+    } catch {
+      console.error("Error updating level");
     }
   };
 
