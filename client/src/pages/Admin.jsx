@@ -16,8 +16,8 @@ function AdminPanel() {
         if (isMounted) {
           setRequests(response.data);
         }
-      } catch (error) {
-        console.error("Error fetching requests:", error);
+      } catch {
+        console.error("Error fetching requests");
       } finally {
         setLoading(false);
       }
@@ -35,8 +35,8 @@ function AdminPanel() {
       await axios.post(`https://alp-rjd5.onrender.com/api/admin/approve/${id}`, {});
       setRequests(requests.filter((req) => req._id !== id));
       alert("Therapist Approved!");
-    } catch (error) {
-      console.error("Error approving therapist:", error);
+    } catch {
+      console.error("Error approving therapist");
     }
   };
 
@@ -45,8 +45,8 @@ function AdminPanel() {
       await axios.delete(`https://alp-rjd5.onrender.com/api/admin/reject/${id}`);
       setRequests(requests.filter((req) => req._id !== id));
       alert("Therapist Rejected!");
-    } catch (error) {
-      console.error("Error rejecting therapist:", error);
+    } catch {
+      console.error("Error rejecting therapist");
     }
   };
   return (

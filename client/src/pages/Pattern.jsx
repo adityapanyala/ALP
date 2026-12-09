@@ -31,7 +31,7 @@ export default function Pattern() {
         ]);
         startVideo();
       } catch (error) {
-        console.error("Error loading face-api models:", error);
+        console.error("Error loading face-api models");
       }
     };
 
@@ -54,11 +54,11 @@ export default function Pattern() {
             videoRef.current
               .play()
               .then(() => console.log("Video started"))
-              .catch((err) => console.error("Video play error:", err));
+              .catch(() => console.error("Video play error"));
           };
         }
       })
-      .catch((err) => console.error("Camera access error:", err));
+      .catch(() => console.error("Camera access error"));
   };
 
   const handleVideoPlay = () => {
@@ -92,7 +92,7 @@ export default function Pattern() {
         setEmotion("Unknown");
       }
     } catch (err) {
-      console.error("Emotion detection error:", err);
+      console.error("Emotion detection error");
       setEmotion("Unknown");
     }
   };
@@ -113,7 +113,7 @@ export default function Pattern() {
         const allLevels = Object.values(data).flat();
         setLevels(allLevels);
       })
-      .catch((err) => console.error("Error loading shape data:", err));
+      .catch(() => console.error("Error loading shape data"));
   }, []);
 
   const updateLevelInBackend = async (levelToUpdate) => {
@@ -133,7 +133,7 @@ export default function Pattern() {
       });
       return res.ok;
     } catch (err) {
-      console.error("Backend update error:", err);
+      console.error("Backend update error");
       return false;
     }
   };
