@@ -19,28 +19,28 @@ const generateRandomPassword = () => {
 // Route: Register therapist request
 router.post("/register", async (req, res) => {
   try {
-    console.log("Received data:", req.body);
+     console.log("Received therapist registration data");
     const newTherapist = new PendingTherapist(req.body);
     await newTherapist.save();
     res.status(201).json({ message: "Therapist request submitted" });
   } catch (error) {
-    console.error("Error in /api/register:", error);
+     console.error("Error in /api/register");
     res.status(500).json({ error: error.message });
   }
 });
 
 function verifyToken(req, res, next) {
   const token = req.header("Authorization");
-  console.log(`from line 39 ${token}`);
+  console.log("Authorization token received");
   if (!token) return res.status(401).json({ error: "Access Denied" });
 
   try {
     const verified = jwt.verify(token.split(" ")[1], JWT_SECRET);
     req.user = verified;
-    console.log('req.user is ' + req.user)
+    console.log("User token verified");
     next();
-  } catch (error) {
-    console.error("Token verification failed:", error);
+  } catch {
+    console.error("Token verification failed");
     res.status(400).json({ error: "Invalid Token" });
   }
 }
@@ -55,8 +55,8 @@ router.get("/admin", async (req, res) => {
   try {
     const requests = await PendingTherapist.find();
     res.json(requests);
-  } catch (error) {
-    console.error("Error fetching requests:", error);
+  } catch {
+    console.error("Error fetching requests");
     res.status(500).json({ error: "Server error" });
   }
 });
@@ -67,7 +67,7 @@ router.post("/admin/approve/:id", async (req, res) => {
   
 
     const request = await PendingTherapist.findById(req.params.id);
-console.log(request);
+console.log("Therapist request found");
     // ✅ Generate and hash password
     const randomPassword = generateRandomPassword();
     const hashedPassword = await bcrypt.hash(randomPassword, 10);
@@ -86,11 +86,11 @@ console.log(request);
 
     await approvedTherapist.save();
     await PendingTherapist.findByIdAndDelete(req.params.id);
-    console.log(request)
+    console.log("Therapist request approved");
     const response = await therapistmail(request,randomPassword)
     res.json(response);
-  } catch (error) {
-    console.error("Error approving therapist:", error);
+  } catch {
+    console.error("Error approving therapist");
     res.status(500).json({ error: "Server error" });
   }
 });
@@ -100,8 +100,8 @@ router.delete("/admin/reject/:id", async (req, res) => {
   try {
     await PendingTherapist.findByIdAndDelete(req.params.id);
     res.json({ message: "Therapist rejected" });
-  } catch (error) {
-    console.error("Error rejecting therapist:", error);
+  } catch {
+    console.error("Error rejecting therapist");
     res.status(500).json({ error: "Server error" });
   }
 });
@@ -120,8 +120,8 @@ router.post("/predict", async (req, res) => {
 
     // Forward Python backend response to frontend
     return res.json({ emotion: response.data.emotion });
-  } catch (error) {
-    console.error("Error calling Python backend:", error.message);
+  } catch {
+    console.error("Error calling Python backend");
     return res.status(500).json({ emotion: "Error predicting emotion" });
   }
 });
