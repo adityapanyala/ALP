@@ -41,7 +41,7 @@ function TherapistSignup() {
       });
     } catch (e) {
       setErrorMessage(e.response?.data?.message || "Error submitting request. Please try again.");
-      console.error(e);
+      console.error("Therapist registration request failed.");
     } finally {
       setIsSubmitting(false);
     }

@@ -30,8 +30,8 @@ export default function Pattern() {
           faceapi.nets.faceExpressionNet.loadFromUri("/models"),
         ]);
         startVideo();
-      } catch (error) {
-        console.error("Error loading face-api models:", error);
+      } catch {
+        console.error("Error loading face-api models.");
       }
     };
 
@@ -54,11 +54,11 @@ export default function Pattern() {
             videoRef.current
               .play()
               .then(() => console.log("Video started"))
-              .catch((err) => console.error("Video play error:", err));
+              .catch(() => console.error("Video playback failed."));
           };
         }
       })
-      .catch((err) => console.error("Camera access error:", err));
+      .catch(() => console.error("Camera access failed."));
   };
 
   const handleVideoPlay = () => {
@@ -91,8 +91,8 @@ export default function Pattern() {
       } else {
         setEmotion("Unknown");
       }
-    } catch (err) {
-      console.error("Emotion detection error:", err);
+    } catch {
+      console.error("Emotion detection failed.");
       setEmotion("Unknown");
     }
   };
@@ -113,7 +113,7 @@ export default function Pattern() {
         const allLevels = Object.values(data).flat();
         setLevels(allLevels);
       })
-      .catch((err) => console.error("Error loading shape data:", err));
+      .catch(() => console.error("Error loading shape data."));
   }, []);
 
   const updateLevelInBackend = async (levelToUpdate) => {
@@ -132,8 +132,8 @@ export default function Pattern() {
         }),
       });
       return res.ok;
-    } catch (err) {
-      console.error("Backend update error:", err);
+    } catch {
+      console.error("Backend level update failed.");
       return false;
     }
   };

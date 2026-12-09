@@ -55,7 +55,7 @@ const FacialExpression = ({ onEmotionDetected, isActive }) => {
 
         const now = Date.now();
         if (now - lastLoggedRef.current > 5000) {
-          console.log(`[INFO] Landmark captured [index: ${landmarkBuffer.current.index}] at ${new Date().toLocaleTimeString()}`);
+          console.log("[INFO] Landmark captured.");
           lastLoggedRef.current = now;
         }
       }
@@ -71,15 +71,15 @@ const FacialExpression = ({ onEmotionDetected, isActive }) => {
         width: 640,
         height: 480,
       });
-      cameraRef.current.start().catch(error => {
-        console.error("[ERROR] Failed to start camera:", error);
+      cameraRef.current.start().catch(() => {
+        console.error("[ERROR] Failed to start camera.");
       });
     }
 
     intervalRef.current = setInterval(async () => {
       if (landmarkBuffer.current && isActive) {
         const payload = { landmarks: landmarkBuffer.current };
-        console.log(`[SEND] Sending landmark [index: ${payload.landmarks.index}]`);
+        console.log("[SEND] Sending landmark data.");
 
         try {
           const response = await fetch('https://alp-model.onrender.com/predict', {
@@ -94,18 +94,17 @@ const FacialExpression = ({ onEmotionDetected, isActive }) => {
               if (onEmotionDetected) {
                 onEmotionDetected(data.emotion);
               }
-              console.log(`[RECV] Emotion: ${data.emotion}`);
+              console.log("[RECV] Emotion detected.");
             } else {
-              console.error("[ERROR] Invalid response format:", data);
+              console.error("[ERROR] Invalid response format.");
             }
           } else {
-            const errorData = await response.text();
-            console.error("[ERROR] Server response error:", response.status, errorData);
+            console.error("[ERROR] Server response error.");
           }
 
           landmarkBuffer.current = null;
-        } catch (error) {
-          console.error("[ERROR] Failed to send landmarks:", error);
+        } catch {
+          console.error("[ERROR] Failed to send landmarks.");
         }
       }
     }, 2000);
